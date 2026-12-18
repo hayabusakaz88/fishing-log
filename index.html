@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820"><title>FISHING LOG v0.3</title>
+<style>
+:root{--bg:#0c151c;--panel:#16232d;--panel2:#1d303b;--line:#2b414e;--txt:#edf5f7;--muted:#9bb0bc;--a:#58d7bd;--a2:#193e3b;--orange:#ffca78;--red:#ff8888}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,"Noto Sans JP",sans-serif;padding-bottom:82px}
+header{padding:19px 17px 14px;background:#101c24;border-bottom:1px solid var(--line)}
+.brand{font-size:20px;font-weight:800;letter-spacing:.04em}.brand small{font-size:11px;color:var(--a);margin-left:7px}
+header p{margin:4px 0 0;color:var(--muted);font-size:12px}
+main{max-width:760px;margin:auto;padding:13px}.page{display:none}.page.active{display:block}
+h2{font-size:17px;margin:2px 0 13px;color:var(--a)}h3{font-size:14px;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:11px 0}
+.hero{background:linear-gradient(135deg,#173b3a,#172833);border-color:#315b55}.hero .big{font-size:23px;font-weight:800;margin:3px 0}
+.muted{color:var(--muted);font-size:12px;line-height:1.55}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+input,select,textarea{width:100%;background:#0d1921;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;min-width:0}
+textarea{min-height:72px;resize:vertical}
+button{border:0;border-radius:11px;padding:12px 14px;background:var(--a);color:#06231e;font-weight:750;font-size:14px}
+button.secondary{background:#293d49;color:var(--txt);border:1px solid var(--line)}button.danger{background:#4b2930;color:#ffdada}
+button:disabled{opacity:.55}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#101c24;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:7px 5px calc(7px + env(safe-area-inset-bottom));z-index:5}
+.nav button{background:transparent;color:var(--muted);padding:7px 2px;font-size:11px;border-radius:10px}.nav button span{display:block;font-size:19px;margin-bottom:2px}.nav button.active{color:var(--a);background:#19302f}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:var(--panel2);border-radius:12px;padding:12px}.stat strong{font-size:23px;display:block;margin-top:3px}
+.pill{display:inline-block;border-radius:30px;background:var(--a2);color:#a7f1df;padding:4px 9px;font-size:11px}
+.trip{border-top:1px solid var(--line);padding:12px 0}.trip:first-child{border-top:0}.triptitle{font-weight:750}.tripmeta{color:var(--muted);font-size:12px;margin-top:4px}
+.snap{background:var(--panel2);border-radius:12px;padding:12px;margin:10px 0}.snap b{color:var(--a)}
+.metric{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #344955;font-size:13px}.metric:last-child{border:0}
+.hidden{display:none!important}.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}
+.notice{border-left:3px solid var(--orange);padding:8px 10px;background:#2a2b25;border-radius:7px;color:#f5d9a7;font-size:12px;line-height:1.5;margin-top:10px}
+.tideevent{display:inline-block;background:#263c48;border-radius:9px;padding:8px 10px;margin:4px 4px 0 0;font-size:12px}
+.tideevent strong{color:var(--a);display:block;font-size:14px}.forecast{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}.forecast div{background:#263b47;border-radius:9px;padding:8px;font-size:11px}
+a{color:var(--a)}footer{text-align:center;color:var(--muted);font-size:10px;padding:20px}
+@media(max-width:390px){main{padding:10px}.card{padding:12px}.grid{gap:7px}}
+</style></head>
+<body>
+<header><div class="brand">🎣 FISHING LOG <small>v0.3</small></div><p>釣行を記録して、次の一匹につなげよう。</p></header>
+<main>
+<section id="home" class="page active">
+ <div class="card hero"><div class="pill">MY FISHING DATA</div><div class="big">釣りの記録を、次の一匹へ。</div><div class="muted">釣れた日も、ボウズの日も。風・潮・釣果をまとめて残そう。</div><div class="actions"><button onclick="go('record')">＋ 釣行を記録する</button></div></div>
+ <div class="statgrid">
+  <div class="stat"><span class="muted">釣行回数</span><strong id="homeTrips">0</strong><span class="muted">TOTAL TRIPS</span></div>
+  <div class="stat"><span class="muted">釣果あり</span><strong id="homeCatch">0</strong><span class="muted">CATCH DAYS</span></div>
+  <div class="stat"><span class="muted">総匹数</span><strong id="homeFish">0</strong><span class="muted">TOTAL FISH</span></div>
+  <div class="stat"><span class="muted">最大サイズ</span><strong id="homeSize">—</strong><span class="muted">MAX SIZE</span></div>
+ </div>
+ <div class="card"><h2>最近の釣行</h2><div id="recent"></div><div class="actions"><button class="secondary" onclick="go('history')">履歴をすべて見る</button></div></div>
+ <div class="card"><h2>v0.3 新機能</h2><p class="muted">潮回り・満潮/干潮・潮位を自動取得。釣行開始時には風の予報も保存し、終了時にはその時点の環境をもう一度記録するよ。</p></div>
+</section>
+
+<section id="record" class="page">
+ <h2>釣行記録</h2>
+ <div class="card"><h3>基本情報</h3>
+  <div class="grid"><div><label>釣行日</label><input id="date" type="date"></div><div><label>釣り場</label><input id="spot" placeholder="例：旧江戸川"></div></div>
+  <label>場所メモ</label><input id="spotNote" placeholder="橋脚・護岸・駐車場付近など">
+  <div class="actions"><button class="secondary" id="gpsBtn">📍 GPSで場所を取得</button></div><div id="gpsStatus" class="muted">GPSは任意。釣り場名だけでも記録できます。</div>
+  <input id="lat" type="hidden"><input id="lon" type="hidden">
+ </div>
+ <div class="card"><h3>🌤 風・天気</h3>
+  <div class="actions"><button id="startBtn">▶ 釣行開始・環境取得</button><button id="endBtn" class="secondary">■ 釣行終了・環境取得</button></div>
+  <div id="startSnap" class="snap hidden"></div><div id="endSnap" class="snap hidden"></div>
+  <p class="muted">開始時は取得時点の気象値と今後6時間の予報、終了時は取得時点の気象値を保存。Open-Meteoの値は現場の風速計による実測ではなく、気象モデルに基づく推定値です。</p>
+ </div>
+ <div class="card"><h3>🌊 潮汐（自動取得）</h3>
+  <div class="grid"><div><label>潮汐の基準地点</label><select id="tideBase"><option value="tokyo">東京・築地を起点に近隣地点を検索</option></select></div><div><label>対象日</label><input id="tideDate" type="date"></div></div>
+  <div class="actions"><button id="tideBtn">🌊 潮汐を自動取得</button></div>
+  <div id="tideStatus" class="muted">GPS取得後に自動取得できます。東京湾・隅田川・旧江戸川周辺では近隣の潮汐基準港を参照します。</div>
+  <div id="tidePanel" class="snap hidden"></div>
+  <div class="notice">潮汐は港の予測値です。河川・運河の流速や実際の水位は、雨・風・河川流量などで異なる場合があります。航海用の公式潮汐表の代替ではありません。</div>
+ </div>
+ <div class="card"><h3>釣果</h3>
+  <div class="grid"><div><label>釣果</label><select id="result"><option>未入力</option><option>釣れた</option><option>ボウズ</option></select></div><div><label>魚種</label><input id="species" placeholder="シーバス・チヌなど"></div>
+  <div><label>匹数</label><input id="count" type="number" min="0" placeholder="0"></div><div><label>最大サイズ（cm）</label><input id="size" type="number" min="0" placeholder="cm"></div></div>
+  <div class="grid"><div><label>釣り方</label><input id="method" placeholder="ルアー・サビキなど"></div><div><label>ルアー・仕掛け</label><input id="lure" placeholder="名称・重さなど"></div></div>
+  <label>メモ</label><textarea id="memo" placeholder="ベイト、流れ、反応、ヒットパターンなど"></textarea>
+  <div class="actions"><button id="saveBtn">この釣行を保存</button><button class="secondary" id="clearForm">入力クリア</button></div><div id="saveStatus" class="muted"></div>
+ </div>
+</section>
+
+<section id="history" class="page"><h2>釣行履歴</h2>
+ <div class="card"><label>釣り場・魚種で検索</label><input id="search" placeholder="例：旧江戸川 / シーバス"><label>釣果で絞り込み</label><select id="filter"><option value="">すべて</option><option>釣れた</option><option>ボウズ</option></select></div>
+ <div class="card"><div id="historyList"></div></div>
+</section>
+
+<section id="stats" class="page"><h2>統計・分析</h2>
+ <div class="statgrid"><div class="stat"><span class="muted">釣行回数</span><strong id="sTrips">0</strong></div><div class="stat"><span class="muted">釣果あり</span><strong id="sCatch">0</strong></div><div class="stat"><span class="muted">総匹数</span><strong id="sFish">0</strong></div><div class="stat"><span class="muted">最大サイズ</span><strong id="sSize">—</strong></div></div>
+ <div class="card"><h3>魚種別の釣果</h3><div id="speciesStats" class="muted">まだデータがありません。</div></div>
+ <div class="card"><h3>データ管理</h3><p class="muted">記録はこの端末のブラウザ内に保存されます。ブラウザデータを消すと失われる場合があるので、定期的にバックアップしてください。</p><div class="actions"><button class="secondary" id="exportBtn">📤 JSONバックアップ</button><button class="secondary" id="importBtn">JSONから復元</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><div class="actions"><button class="danger" id="deleteAll">全記録を削除</button></div></div>
+ <div class="card"><h3>データの出典</h3><p class="muted">天気・風：<a href="https://open-meteo.com/" target="_blank">Open-Meteo</a><br>潮汐：<a href="https://tide736.net/" target="_blank">日本沿岸736港の潮汐表（tide736.net）</a></p></div>
+</section>
+</main>
+<nav class="nav"><button class="active" data-page="home"><span>⌂</span>ホーム</button><button data-page="record"><span>＋</span>記録</button><button data-page="history"><span>▤</span>履歴</button><button data-page="stats"><span>▥</span>統計</button></nav>
+<footer>FISHING LOG v0.3 · データはこの端末のブラウザ内に保存</footer>
+<script>
+const $=id=>document.getElementById(id);
+let records=JSON.parse(localStorage.getItem('fishingLog02')||'[]'),startData=null,endData=null,tideData=null;
+const today=()=>new Date().toLocaleDateString('sv-SE');
+$('date').value=today();$('tideDate').value=today();
+function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='history')renderHistory();if(page==='stats')renderStats();window.scrollTo(0,0)}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dirText(d){return d==null?'': ['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'][Math.round(d/22.5)%16]+'寄り'}
+function renderSnap(which,d){let el=$(which+'Snap');el.classList.remove('hidden');el.innerHTML=`<b>${which==='start'?'開始時':'終了時'}の環境</b><div class="muted">${esc(d.time||'')}</div><div class="metric"><span>風向</span><strong>${d.windDir??'未取得'}${d.windDir!=null?'° '+dirText(d.windDir):''}</strong></div><div class="metric"><span>風速</span><strong>${d.windSpeed??'未取得'}${d.windSpeed!=null?' km/h':''}</strong></div><div class="metric"><span>最大瞬間風速</span><strong>${d.gust??'未取得'}${d.gust!=null?' km/h':''}</strong></div><div class="metric"><span>気温</span><strong>${d.temp??'未取得'}${d.temp!=null?' ℃':''}</strong></div><div class="metric"><span>降水量</span><strong>${d.rain??'未取得'}${d.rain!=null?' mm':''}</strong></div>${d.forecast?.length?'<b>この先6時間の予報</b><div class="forecast">'+d.forecast.map(x=>`<div>${esc(x.time)}<br>風 ${x.wind} km/h<br>${x.temp}℃</div>`).join('')+'</div>':''}<div class="muted">${esc(d.source||'')}</div>`}
+function coords(){return {lat:parseFloat($('lat').value),lon:parseFloat($('lon').value)}}
+async function weather(){let {lat,lon}=coords();if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Error('先にGPSで釣り場の位置を取得してください。');let u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,wind_speed_10m,wind_direction_10m&forecast_days=2&wind_speed_unit=kmh&timezone=Asia%2FTokyo`;let r=await fetch(u);if(!r.ok)throw Error('天気APIに接続できません');let j=await r.json(),c=j.current||{},h=j.hourly||{},now=new Date(c.time||Date.now()),forecast=[];for(let i=0;i<(h.time||[]).length&&forecast.length<3;i++){let t=new Date(h.time[i]);if(t>now&&t-now<7*3600000)forecast.push({time:t.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}),wind:h.wind_speed_10m[i],temp:h.temperature_2m[i]})}return {time:c.time||new Date().toLocaleString('ja-JP'),windDir:c.wind_direction_10m??null,windSpeed:c.wind_speed_10m??null,gust:c.wind_gusts_10m??null,temp:c.temperature_2m??null,rain:c.precipitation??null,forecast,source:'Open-Meteo（気象モデル推定値）',lat,lon}}
+$('gpsBtn').onclick=()=>{if(!navigator.geolocation){$('gpsStatus').textContent='このブラウザではGPSを利用できません';return}$('gpsStatus').textContent='位置情報を取得中…';navigator.geolocation.getCurrentPosition(p=>{$('lat').value=p.coords.latitude;$('lon').value=p.coords.longitude;$('gpsStatus').textContent=`取得済み：${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)} · 潮汐も取得できます`},()=>{$('gpsStatus').textContent='位置情報を取得できません。HTTPSページでChromeの位置情報許可を確認してください。'},{enableHighAccuracy:true,timeout:15000})};
+async function capture(which){let b=$(which+'Btn');b.disabled=true;b.textContent='取得中…';try{let d=await weather();if(which==='start')startData=d;else endData=d;renderSnap(which,d);$('saveStatus').textContent='環境データを取得しました。'}catch(e){let d={time:new Date().toLocaleString('ja-JP'),source:'未取得：'+e.message};if(which==='start')startData=d;else endData=d;renderSnap(which,d);$('saveStatus').textContent=e.message}finally{b.disabled=false;b.textContent=which==='start'?'▶ 釣行開始・環境取得':'■ 釣行終了・環境取得'}}
+$('startBtn').onclick=()=>capture('start');$('endBtn').onclick=()=>capture('end');
+function distKm(a,b){const R=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function parseTideEvents(arr,type){return (Array.isArray(arr)?arr:[]).filter(x=>x&&x.time).map(x=>({time:x.time,cm:x.cm??'',type}))}
+async function getTide(){
+ let {lat,lon}=coords();if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Error('先にGPSで釣り場の位置を取得してください。');
+ const d=$('tideDate').value||today(),[yr,mn,dy]=d.split('-').map(Number);
+ const url=`https://api.tide736.net/get_tide.php?pc=13&hc=1&yr=${yr}&mn=${mn}&dy=${dy}&rg=week`;
+ let res=await fetch(url);if(!res.ok)throw Error('潮汐APIに接続できませんでした');
+ let j=await res.json();if(j.status!==1||!j.tide)throw Error(j.message||'潮汐データがありません');
+ let ports=[j.tide.port,...(j.tide.link||[])].filter(p=>Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude)));
+ ports.sort((a,b)=>distKm({lat,lon},{lat:Number(a.latitude),lon:Number(a.longitude)})-distKm({lat,lon},{lat:Number(b.latitude),lon:Number(b.longitude)}));
+ let nearest=ports[0]||j.tide.port,chart=j.tide.chart||{};
+ // If nearest is a linked port, request its own tide curve and events.
+ if(nearest.harbor_code!==j.tide.port.harbor_code||nearest.prefecture_code!==j.tide.port.prefecture_code){
+   let u2=`https://api.tide736.net/get_tide.php?pc=${nearest.prefecture_code}&hc=${nearest.harbor_code}&yr=${yr}&mn=${mn}&dy=${dy}&rg=week`;
+   let r2=await fetch(u2);if(r2.ok){let j2=await r2.json();if(j2.status===1&&j2.tide){j=j2;chart=j.tide.chart||{};nearest=j.tide.port||nearest}}
+ }
+ let day=chart[d];if(!day)throw Error('選択日の潮汐データがありません');
+ let highs=parseTideEvents(day.flood,'満潮'),lows=parseTideEvents(day.edd,'干潮');
+ let events=[...highs,...lows].sort((a,b)=>a.time.localeCompare(b.time));
+ let hourly=Array.isArray(day.tide)?day.tide:[];
+ const now=new Date(),hh=now.getHours(),idx=hourly.findIndex(x=>{let t=x.time||'';return t.slice(0,2)===String(hh).padStart(2,'0')});
+ let flow='時刻から判定できません',level=null;
+ if(idx>=0){level=hourly[idx].cm;let prev=idx>0?Number(hourly[idx-1].cm):null,next=idx<hourly.length-1?Number(hourly[idx+1].cm):null;if(next!=null&&Number(level)!=null)flow=next>Number(level)?'上げ潮傾向':next<Number(level)?'下げ潮傾向':'潮止まり付近'}
+ let moon=day.moon||{},sun=day.sun||{};
+ tideData={date:d,station:nearest.harbor_namej||'近隣基準港',distance:distKm({lat,lon},{lat:Number(nearest.latitude),lon:Number(nearest.longitude)}),tideName:moon.title||'—',moonName:moon.name||'',highs,lows,events,flow,level,source:'tide736.net 潮汐予測',sunrise:sun.rise||'',sunset:sun.set||'',moonAge:moon.age??''};
+ return tideData;
+}
+function showTide(t){$('tidePanel').classList.remove('hidden');$('tidePanel').innerHTML=`<b>潮汐データを取得しました</b><div class="muted">${esc(t.date)} · 参照地点：${esc(t.station)}（約${t.distance.toFixed(1)}km）</div><div class="metric"><span>潮回り</span><strong>${esc(t.tideName)}</strong></div><div class="metric"><span>現在の潮の動き</span><strong>${esc(t.flow)}</strong></div>${t.level!=null?`<div class="metric"><span>現在時刻付近の予測潮位</span><strong>${esc(t.level)} cm</strong></div>`:''}<div style="margin-top:9px"><b>満潮</b><br>${t.highs.length?t.highs.map(x=>`<span class="tideevent"><strong>${esc(x.time)}</strong>${esc(x.cm)} cm</span>`).join(''):'—'}</div><div style="margin-top:9px"><b>干潮</b><br>${t.lows.length?t.lows.map(x=>`<span class="tideevent"><strong>${esc(x.time)}</strong>${esc(x.cm)} cm</span>`).join(''):'—'}</div><div class="metric"><span>日の出 / 日の入</span><strong>${esc(t.sunrise||'—')} / ${esc(t.sunset||'—')}</strong></div><div class="metric"><span>月齢</span><strong>${esc(t.moonAge||'—')}日</strong></div><div class="muted">${esc(t.source)}</div>`}
+$('tideBtn').onclick=async()=>{let b=$('tideBtn');b.disabled=true;b.textContent='取得中…';$('tideStatus').textContent='潮汐情報を取得しています…';try{let t=await getTide();showTide(t);$('tideStatus').textContent='自動取得に成功しました。最寄りの対応港を基準にしています。'}catch(e){$('tideStatus').textContent='取得できませんでした：'+e.message+'（HTTPSページで再試行してください）'}finally{b.disabled=false;b.textContent='🌊 潮汐を自動取得'}};
+function v(id){return $(id).value}
+$('saveBtn').onclick=()=>{let r={id:Date.now(),date:v('date'),spot:v('spot'),spotNote:v('spotNote'),lat:v('lat'),lon:v('lon'),start:startData,end:endData,tide:tideData,tideName:tideData?.tideName||'',tideFlow:tideData?.flow||'',result:v('result'),species:v('species'),count:v('count'),size:v('size'),method:v('method'),lure:v('lure'),memo:v('memo')};if(!r.spot){$('saveStatus').textContent='釣り場名を入力してください。';return}records.unshift(r);persist();$('saveStatus').textContent='保存しました！';renderAll();go('history')};
+function persist(){localStorage.setItem('fishingLog02',JSON.stringify(records))}
+function tripHtml(r){return `<div class="trip"><div class="triptitle">${esc(r.date)} · ${esc(r.spot)}</div><div class="tripmeta">${esc(r.result)}${r.species?' / '+esc(r.species):''}${r.count?' / '+esc(r.count)+'匹':''}${r.size?' / 最大'+esc(r.size)+'cm':''}</div><div class="tripmeta">風：開始 ${r.start?.windSpeed??'—'} → 終了 ${r.end?.windSpeed??'—'} km/h　·　潮：${esc(r.tideName||'未取得')} ${esc(r.tideFlow||'')}</div>${r.tide?.station?`<div class="tripmeta">潮汐基準港：${esc(r.tide.station)}</div>`:''}${r.memo?`<p class="muted">${esc(r.memo)}</p>`:''}<div class="actions"><button class="secondary" onclick="showDetail(${r.id})">詳細</button><button class="danger" onclick="removeOne(${r.id})">削除</button></div></div>`}
+function renderHistory(){let q=v('search').toLowerCase(),f=v('filter');let list=records.filter(r=>(!f||r.result===f)&&(!q||[r.spot,r.species,r.memo,r.lure].join(' ').toLowerCase().includes(q)));$('historyList').innerHTML=list.length?list.map(tripHtml).join(''):'<div class="empty">該当する釣行記録はありません。</div>'}
+$('search').oninput=renderHistory;$('filter').onchange=renderHistory;
+window.removeOne=id=>{if(confirm('この記録を削除しますか？')){records=records.filter(r=>r.id!==id);persist();renderAll();renderHistory()}};
+window.showDetail=id=>{let r=records.find(x=>x.id===id);if(!r)return;let t=r.tide;alert(`${r.date} ${r.spot}\n${r.result} ${r.species||''} ${r.count||0}匹\n開始風速：${r.start?.windSpeed??'—'} km/h / 終了：${r.end?.windSpeed??'—'} km/h\n潮：${r.tideName||'未取得'} ${r.tideFlow||''}\n基準港：${t?.station||'—'}\n満潮：${t?.highs?.map(x=>x.time+' '+x.cm+'cm').join(', ')||'—'}\n干潮：${t?.lows?.map(x=>x.time+' '+x.cm+'cm').join(', ')||'—'}\n釣り方：${r.method||'—'}\nルアー：${r.lure||'—'}\nメモ：${r.memo||'—'}`)};
+function renderStats(){let caught=records.filter(r=>r.result==='釣れた'),fish=records.reduce((a,r)=>a+(Number(r.count)||0),0),max=Math.max(0,...records.map(r=>Number(r.size)||0));$('sTrips').textContent=records.length;$('sCatch').textContent=caught.length;$('sFish').textContent=fish;$('sSize').textContent=max?max+'cm':'—';let sp={};records.forEach(r=>{if(r.species)sp[r.species]=(sp[r.species]||0)+(Number(r.count)||0)});let arr=Object.entries(sp).sort((a,b)=>b[1]-a[1]);$('speciesStats').innerHTML=arr.length?arr.map(([n,c])=>`<div class="metric"><span>${esc(n)}</span><strong>${c}匹</strong></div>`).join(''):'まだデータがありません。'}
+function renderHome(){let caught=records.filter(r=>r.result==='釣れた').length,fish=records.reduce((a,r)=>a+(Number(r.count)||0),0),max=Math.max(0,...records.map(r=>Number(r.size)||0));$('homeTrips').textContent=records.length;$('homeCatch').textContent=caught;$('homeFish').textContent=fish;$('homeSize').textContent=max?max+'cm':'—';$('recent').innerHTML=records.length?records.slice(0,3).map(tripHtml).join(''):'<div class="empty">まだ釣行記録がありません。最初の釣行を記録してみよう！</div>'}
+function renderAll(){renderHome();renderStats();renderHistory()}
+$('clearForm').onclick=()=>{if(!confirm('入力内容をクリアしますか？'))return;document.querySelectorAll('#record input:not([type=hidden]),#record select,#record textarea').forEach(e=>{if(e.id!=='date'&&e.id!=='tideDate')e.value=''});startData=endData=tideData=null;$('startSnap').classList.add('hidden');$('endSnap').classList.add('hidden');$('tidePanel').classList.add('hidden');$('saveStatus').textContent='入力をクリアしました。'};
+$('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(records,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fishing-log-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data))throw Error();if(confirm('バックアップ内容で現在の記録を置き換えますか？')){records=data;persist();renderAll();alert('復元しました')}}catch(_){alert('JSONファイルを読み込めませんでした')}e.target.value=''};
+$('deleteAll').onclick=()=>{if(confirm('すべての釣行記録を削除します。この操作は取り消せません。')){records=[];persist();renderAll()}};
+renderAll();
+</script></body></html>

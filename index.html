@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101820"><title>FISHING LOG v0.3</title>
+<meta name="theme-color" content="#101820"><title>FISHING LOG v0.4</title>
 <style>
 :root{--bg:#0c151c;--panel:#16232d;--panel2:#1d303b;--line:#2b414e;--txt:#edf5f7;--muted:#9bb0bc;--a:#58d7bd;--a2:#193e3b;--orange:#ffca78;--red:#ff8888}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,"Noto Sans JP",sans-serif;padding-bottom:82px}
@@ -35,7 +35,7 @@ a{color:var(--a)}footer{text-align:center;color:var(--muted);font-size:10px;padd
 @media(max-width:390px){main{padding:10px}.card{padding:12px}.grid{gap:7px}}
 </style></head>
 <body>
-<header><div class="brand">🎣 FISHING LOG <small>v0.3</small></div><p>釣行を記録して、次の一匹につなげよう。</p></header>
+<header><div class="brand">🎣 FISHING LOG <small>v0.4</small></div><p>釣行を記録して、次の一匹につなげよう。</p></header>
 <main>
 <section id="home" class="page active">
  <div class="card hero"><div class="pill">MY FISHING DATA</div><div class="big">釣りの記録を、次の一匹へ。</div><div class="muted">釣れた日も、ボウズの日も。風・潮・釣果をまとめて残そう。</div><div class="actions"><button onclick="go('record')">＋ 釣行を記録する</button></div></div>
@@ -46,7 +46,7 @@ a{color:var(--a)}footer{text-align:center;color:var(--muted);font-size:10px;padd
   <div class="stat"><span class="muted">最大サイズ</span><strong id="homeSize">—</strong><span class="muted">MAX SIZE</span></div>
  </div>
  <div class="card"><h2>最近の釣行</h2><div id="recent"></div><div class="actions"><button class="secondary" onclick="go('history')">履歴をすべて見る</button></div></div>
- <div class="card"><h2>v0.3 新機能</h2><p class="muted">潮回り・満潮/干潮・潮位を自動取得。釣行開始時には風の予報も保存し、終了時にはその時点の環境をもう一度記録するよ。</p></div>
+ <div class="card"><h2>v0.4 更新</h2><p class="muted">潮汐データの参照元を気象庁の公式潮位表に変更。釣行記録・天気機能・過去データはそのまま引き継ぎます。</p></div>
 </section>
 
 <section id="record" class="page">
@@ -63,9 +63,9 @@ a{color:var(--a)}footer{text-align:center;color:var(--muted);font-size:10px;padd
   <p class="muted">開始時は取得時点の気象値と今後6時間の予報、終了時は取得時点の気象値を保存。Open-Meteoの値は現場の風速計による実測ではなく、気象モデルに基づく推定値です。</p>
  </div>
  <div class="card"><h3>🌊 潮汐（自動取得）</h3>
-  <div class="grid"><div><label>潮汐の基準地点</label><select id="tideBase"><option value="tokyo">東京・築地を起点に近隣地点を検索</option></select></div><div><label>対象日</label><input id="tideDate" type="date"></div></div>
+  <div class="grid"><div><label>潮汐の基準地点</label><select id="tideBase"><option value="TK">東京（晴海・気象庁）</option></select></div><div><label>対象日</label><input id="tideDate" type="date"></div></div>
   <div class="actions"><button id="tideBtn">🌊 潮汐を自動取得</button></div>
-  <div id="tideStatus" class="muted">GPS取得後に自動取得できます。東京湾・隅田川・旧江戸川周辺では近隣の潮汐基準港を参照します。</div>
+  <div id="tideStatus" class="muted">東京（晴海）の公式潮位予測を参照します。GPSがなくても取得できます。</div>
   <div id="tidePanel" class="snap hidden"></div>
   <div class="notice">潮汐は港の予測値です。河川・運河の流速や実際の水位は、雨・風・河川流量などで異なる場合があります。航海用の公式潮汐表の代替ではありません。</div>
  </div>
@@ -87,11 +87,11 @@ a{color:var(--a)}footer{text-align:center;color:var(--muted);font-size:10px;padd
  <div class="statgrid"><div class="stat"><span class="muted">釣行回数</span><strong id="sTrips">0</strong></div><div class="stat"><span class="muted">釣果あり</span><strong id="sCatch">0</strong></div><div class="stat"><span class="muted">総匹数</span><strong id="sFish">0</strong></div><div class="stat"><span class="muted">最大サイズ</span><strong id="sSize">—</strong></div></div>
  <div class="card"><h3>魚種別の釣果</h3><div id="speciesStats" class="muted">まだデータがありません。</div></div>
  <div class="card"><h3>データ管理</h3><p class="muted">記録はこの端末のブラウザ内に保存されます。ブラウザデータを消すと失われる場合があるので、定期的にバックアップしてください。</p><div class="actions"><button class="secondary" id="exportBtn">📤 JSONバックアップ</button><button class="secondary" id="importBtn">JSONから復元</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><div class="actions"><button class="danger" id="deleteAll">全記録を削除</button></div></div>
- <div class="card"><h3>データの出典</h3><p class="muted">天気・風：<a href="https://open-meteo.com/" target="_blank">Open-Meteo</a><br>潮汐：<a href="https://tide736.net/" target="_blank">日本沿岸736港の潮汐表（tide736.net）</a></p></div>
+ <div class="card"><h3>データの出典</h3><p class="muted">天気・風：<a href="https://open-meteo.com/" target="_blank">Open-Meteo</a><br>潮汐：<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/" target="_blank">気象庁 潮位表</a></p></div>
 </section>
 </main>
 <nav class="nav"><button class="active" data-page="home"><span>⌂</span>ホーム</button><button data-page="record"><span>＋</span>記録</button><button data-page="history"><span>▤</span>履歴</button><button data-page="stats"><span>▥</span>統計</button></nav>
-<footer>FISHING LOG v0.3 · データはこの端末のブラウザ内に保存</footer>
+<footer>FISHING LOG v0.4 · データはこの端末のブラウザ内に保存</footer>
 <script>
 const $=id=>document.getElementById(id);
 let records=JSON.parse(localStorage.getItem('fishingLog02')||'[]'),startData=null,endData=null,tideData=null;
@@ -107,35 +107,61 @@ async function weather(){let {lat,lon}=coords();if(!Number.isFinite(lat)||!Numbe
 $('gpsBtn').onclick=()=>{if(!navigator.geolocation){$('gpsStatus').textContent='このブラウザではGPSを利用できません';return}$('gpsStatus').textContent='位置情報を取得中…';navigator.geolocation.getCurrentPosition(p=>{$('lat').value=p.coords.latitude;$('lon').value=p.coords.longitude;$('gpsStatus').textContent=`取得済み：${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)} · 潮汐も取得できます`},()=>{$('gpsStatus').textContent='位置情報を取得できません。HTTPSページでChromeの位置情報許可を確認してください。'},{enableHighAccuracy:true,timeout:15000})};
 async function capture(which){let b=$(which+'Btn');b.disabled=true;b.textContent='取得中…';try{let d=await weather();if(which==='start')startData=d;else endData=d;renderSnap(which,d);$('saveStatus').textContent='環境データを取得しました。'}catch(e){let d={time:new Date().toLocaleString('ja-JP'),source:'未取得：'+e.message};if(which==='start')startData=d;else endData=d;renderSnap(which,d);$('saveStatus').textContent=e.message}finally{b.disabled=false;b.textContent=which==='start'?'▶ 釣行開始・環境取得':'■ 釣行終了・環境取得'}}
 $('startBtn').onclick=()=>capture('start');$('endBtn').onclick=()=>capture('end');
-function distKm(a,b){const R=6371,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-function parseTideEvents(arr,type){return (Array.isArray(arr)?arr:[]).filter(x=>x&&x.time).map(x=>({time:x.time,cm:x.cm??'',type}))}
-async function getTide(){
- let {lat,lon}=coords();if(!Number.isFinite(lat)||!Number.isFinite(lon))throw Error('先にGPSで釣り場の位置を取得してください。');
- const d=$('tideDate').value||today(),[yr,mn,dy]=d.split('-').map(Number);
- const url=`https://api.tide736.net/get_tide.php?pc=13&hc=1&yr=${yr}&mn=${mn}&dy=${dy}&rg=week`;
- let res=await fetch(url);if(!res.ok)throw Error('潮汐APIに接続できませんでした');
- let j=await res.json();if(j.status!==1||!j.tide)throw Error(j.message||'潮汐データがありません');
- let ports=[j.tide.port,...(j.tide.link||[])].filter(p=>Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude)));
- ports.sort((a,b)=>distKm({lat,lon},{lat:Number(a.latitude),lon:Number(a.longitude)})-distKm({lat,lon},{lat:Number(b.latitude),lon:Number(b.longitude)}));
- let nearest=ports[0]||j.tide.port,chart=j.tide.chart||{};
- // If nearest is a linked port, request its own tide curve and events.
- if(nearest.harbor_code!==j.tide.port.harbor_code||nearest.prefecture_code!==j.tide.port.prefecture_code){
-   let u2=`https://api.tide736.net/get_tide.php?pc=${nearest.prefecture_code}&hc=${nearest.harbor_code}&yr=${yr}&mn=${mn}&dy=${dy}&rg=week`;
-   let r2=await fetch(u2);if(r2.ok){let j2=await r2.json();if(j2.status===1&&j2.tide){j=j2;chart=j.tide.chart||{};nearest=j.tide.port||nearest}}
+function parseJmaTideHtml(html,date){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const rows=[...doc.querySelectorAll('tr')];
+ const target=date.replaceAll('-','/');
+ for(const tr of rows){
+  const cells=[...tr.querySelectorAll('th,td')].map(x=>x.textContent.trim().replace(/\s+/g,' '));
+  if(!cells.length||!cells[0].startsWith(target)||!cells.some(x=>/^\d{1,2}:\d{2}$/.test(x))) continue;
+  // JMA table: date, moon marker, four high-tide time/height pairs, four low-tide pairs.
+  const vals=cells.slice(2);
+  const read=(offset,type)=>{const out=[];for(let i=0;i<4;i++){const tm=vals[offset+i*2],cm=vals[offset+i*2+1];if(tm&&tm!=='*'&&/^\d{1,2}:\d{2}$/.test(tm)&&cm&&cm!=='*'&&Number.isFinite(Number(cm)))out.push({time:tm,cm:Number(cm),type});}return out;};
+  return {moonMark:cells[1]||'',highs:read(0,'満潮'),lows:read(8,'干潮')};
  }
- let day=chart[d];if(!day)throw Error('選択日の潮汐データがありません');
- let highs=parseTideEvents(day.flood,'満潮'),lows=parseTideEvents(day.edd,'干潮');
- let events=[...highs,...lows].sort((a,b)=>a.time.localeCompare(b.time));
- let hourly=Array.isArray(day.tide)?day.tide:[];
- const now=new Date(),hh=now.getHours(),idx=hourly.findIndex(x=>{let t=x.time||'';return t.slice(0,2)===String(hh).padStart(2,'0')});
- let flow='時刻から判定できません',level=null;
- if(idx>=0){level=hourly[idx].cm;let prev=idx>0?Number(hourly[idx-1].cm):null,next=idx<hourly.length-1?Number(hourly[idx+1].cm):null;if(next!=null&&Number(level)!=null)flow=next>Number(level)?'上げ潮傾向':next<Number(level)?'下げ潮傾向':'潮止まり付近'}
- let moon=day.moon||{},sun=day.sun||{};
- tideData={date:d,station:nearest.harbor_namej||'近隣基準港',distance:distKm({lat,lon},{lat:Number(nearest.latitude),lon:Number(nearest.longitude)}),tideName:moon.title||'—',moonName:moon.name||'',highs,lows,events,flow,level,source:'tide736.net 潮汐予測',sunrise:sun.rise||'',sunset:sun.set||'',moonAge:moon.age??''};
- return tideData;
+ return null;
 }
-function showTide(t){$('tidePanel').classList.remove('hidden');$('tidePanel').innerHTML=`<b>潮汐データを取得しました</b><div class="muted">${esc(t.date)} · 参照地点：${esc(t.station)}（約${t.distance.toFixed(1)}km）</div><div class="metric"><span>潮回り</span><strong>${esc(t.tideName)}</strong></div><div class="metric"><span>現在の潮の動き</span><strong>${esc(t.flow)}</strong></div>${t.level!=null?`<div class="metric"><span>現在時刻付近の予測潮位</span><strong>${esc(t.level)} cm</strong></div>`:''}<div style="margin-top:9px"><b>満潮</b><br>${t.highs.length?t.highs.map(x=>`<span class="tideevent"><strong>${esc(x.time)}</strong>${esc(x.cm)} cm</span>`).join(''):'—'}</div><div style="margin-top:9px"><b>干潮</b><br>${t.lows.length?t.lows.map(x=>`<span class="tideevent"><strong>${esc(x.time)}</strong>${esc(x.cm)} cm</span>`).join(''):'—'}</div><div class="metric"><span>日の出 / 日の入</span><strong>${esc(t.sunrise||'—')} / ${esc(t.sunset||'—')}</strong></div><div class="metric"><span>月齢</span><strong>${esc(t.moonAge||'—')}日</strong></div><div class="muted">${esc(t.source)}</div>`}
-$('tideBtn').onclick=async()=>{let b=$('tideBtn');b.disabled=true;b.textContent='取得中…';$('tideStatus').textContent='潮汐情報を取得しています…';try{let t=await getTide();showTide(t);$('tideStatus').textContent='自動取得に成功しました。最寄りの対応港を基準にしています。'}catch(e){$('tideStatus').textContent='取得できませんでした：'+e.message+'（HTTPSページで再試行してください）'}finally{b.disabled=false;b.textContent='🌊 潮汐を自動取得'}};
+function moonTideName(date){
+ // Lunar-cycle estimate for the traditional tide-name cycle. This is an estimate, not a JMA-issued label.
+ const syn=29.530588853, epoch=Date.UTC(2000,0,6,18,14), age=((Date.parse(date+'T12:00:00Z')-epoch)/86400000%syn+syn)%syn;
+ if(age<1.85||age>=27.68)return '大潮';
+ if(age<5.54||age>=24.00)return '中潮';
+ if(age<9.23||age>=20.30)return '小潮';
+ if(age<12.92)return '長潮';
+ if(age<16.61)return '若潮';
+ return '中潮';
+}
+async function getTide(){
+ const d=$('tideDate').value||today();
+ const [yr,mn,dy]=d.split('-').map(Number);
+ const pad=n=>String(n).padStart(2,'0');
+ const base='https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php';
+ const params=new URLSearchParams({stn:'TK',ys:String(yr),ms:String(mn),ds:String(dy),ye:String(yr),me:String(mn),de:String(dy),LV:'DL',S_HILO:'on',S_HOUR:'on'});
+ const url=base+'?'+params.toString();
+ let res;
+ try{res=await fetch(url,{cache:'no-store'});}catch(e){throw new Error('気象庁サイトへの自動接続がブラウザ側で制限されました。下の「公式潮位表を開く」から確認できます。');}
+ if(!res.ok)throw new Error('気象庁の潮位表を取得できませんでした（HTTP '+res.status+'）。');
+ const html=await res.text();
+ const parsed=parseJmaTideHtml(html,d);
+ if(!parsed)throw new Error('選択日の潮位データを読み取れませんでした。公式潮位表で確認してください。');
+ const events=[...parsed.highs,...parsed.lows].sort((a,b)=>a.time.localeCompare(b.time));
+ const now=new Date(),hh=now.getHours();
+ let flow='時刻付近の潮位データなし',level=null;
+ const table=docHourly(html,d);
+ if(table.length){const idx=Math.min(23,hh);level=table[idx];const next=table[Math.min(23,idx+1)],prev=table[Math.max(0,idx-1)];if(next>level)flow='上げ潮傾向';else if(next<level)flow='下げ潮傾向';else if(prev!==null&&level>prev)flow='上げ潮傾向';else if(prev!==null&&level<prev)flow='下げ潮傾向';else flow='潮止まり付近';}
+ const range=parsed.highs.length&&parsed.lows.length?Math.max(...parsed.highs.map(x=>x.cm))-Math.min(...parsed.lows.map(x=>x.cm)):null;
+ return {date:d,station:'東京（晴海）',distance:null,tideName:moonTideName(d),moonName:parsed.moonMark,highs:parsed.highs,lows:parsed.lows,events,flow,level,range,source:'気象庁 潮位表（天文潮位）',officialUrl:url};
+}
+function showTide(t){
+ $('tidePanel').classList.remove('hidden');
+ $('tidePanel').innerHTML=`<b>気象庁の潮汐データ</b><div class="muted">${esc(t.date)} · 参照地点：${esc(t.station)}</div><div class="metric"><span>潮回り（天文周期からの目安）</span><strong>${esc(t.tideName)}</strong></div><div class="metric"><span>現在時刻付近の潮の動き</span><strong>${esc(t.flow)}</strong></div>${t.level!==null?`<div class="metric"><span>現在時刻付近の予測潮位</span><strong>${esc(t.level)} cm</strong></div>`:''}<div style="margin-top:9px"><b>満潮</b><br>${t.highs.length?t.highs.map(x=>`<span class="tideevent"><strong>${esc(x.time)}</strong>${esc(x.cm)} cm</span>`).join(''):'—'}</div><div style="margin-top:9px"><b>干潮</b><br>${t.lows.length?t.lows.map(x=>`<span class="tideevent"><strong>${esc(x.time)}</strong>${esc(x.cm)} cm</span>`).join(''):'—'}</div>${t.range!==null?`<div class="metric"><span>当日の満干潮差（目安）</span><strong>${esc(t.range)} cm</strong></div>`:''}<div class="muted">${esc(t.source)} · <a href="${esc(t.officialUrl)}" target="_blank" rel="noopener">気象庁の原表</a></div><div class="notice">潮回りは月の周期から算出した目安です。東京（晴海）の予測値であり、旧江戸川・荒川などの実際の流速や水位とは異なる場合があります。</div>`;
+}
+function docHourly(html,date){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ for(const tr of doc.querySelectorAll('tr')){const c=[...tr.querySelectorAll('th,td')].map(x=>x.textContent.trim());if(c[0]===date.replaceAll('-','/')&&!c.some(x=>/^\d{1,2}:\d{2}$/.test(x))){const hourly=c.slice(1).map(x=>Number(x)).filter(x=>Number.isFinite(x)).slice(0,24);if(hourly.length===24)return hourly;}}
+ return [];
+}
+$('tideBtn').onclick=async()=>{let b=$('tideBtn');b.disabled=true;b.textContent='取得中…';$('tideStatus').textContent='潮汐情報を取得しています…';try{let t=await getTide();showTide(t);$('tideStatus').textContent='気象庁の公式データを取得しました。東京（晴海）を基準にしています。'}catch(e){$('tideStatus').innerHTML='取得できませんでした：'+esc(e.message)+'<br><a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=TK&ys='+$('tideDate').value.slice(0,4)+'&ms='+$('tideDate').value.slice(5,7)+'&ds='+$('tideDate').value.slice(8,10)+'&ye='+$('tideDate').value.slice(0,4)+'&me='+$('tideDate').value.slice(5,7)+'&de='+$('tideDate').value.slice(8,10)+'&LV=DL&S_HILO=on&S_HOUR=on" target="_blank">気象庁の公式潮位表を開く</a>'}finally{b.disabled=false;b.textContent='🌊 潮汐を自動取得'}};
 function v(id){return $(id).value}
 $('saveBtn').onclick=()=>{let r={id:Date.now(),date:v('date'),spot:v('spot'),spotNote:v('spotNote'),lat:v('lat'),lon:v('lon'),start:startData,end:endData,tide:tideData,tideName:tideData?.tideName||'',tideFlow:tideData?.flow||'',result:v('result'),species:v('species'),count:v('count'),size:v('size'),method:v('method'),lure:v('lure'),memo:v('memo')};if(!r.spot){$('saveStatus').textContent='釣り場名を入力してください。';return}records.unshift(r);persist();$('saveStatus').textContent='保存しました！';renderAll();go('history')};
 function persist(){localStorage.setItem('fishingLog02',JSON.stringify(records))}

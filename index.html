@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101820"><title>FISHING LOG v0.4.1</title>
+<meta name="theme-color" content="#101820"><title>FISHING LOG v0.4.2</title>
 <style>
 :root{--bg:#0c151c;--panel:#16232d;--panel2:#1d303b;--line:#2b414e;--txt:#edf5f7;--muted:#9bb0bc;--a:#58d7bd;--a2:#193e3b;--orange:#ffca78;--red:#ff8888}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,"Noto Sans JP",sans-serif;padding-bottom:82px}
@@ -35,7 +35,7 @@ a{color:var(--a)}footer{text-align:center;color:var(--muted);font-size:10px;padd
 @media(max-width:390px){main{padding:10px}.card{padding:12px}.grid{gap:7px}}
 </style></head>
 <body>
-<header><div class="brand">🎣 FISHING LOG <small>v0.4.1</small></div><p>釣行を記録して、次の一匹につなげよう。</p></header>
+<header><div class="brand">🎣 FISHING LOG <small>v0.4.2</small></div><p>釣行を記録して、次の一匹につなげよう。</p></header>
 <main>
 <section id="home" class="page active">
  <div class="card hero"><div class="pill">MY FISHING DATA</div><div class="big">釣りの記録を、次の一匹へ。</div><div class="muted">釣れた日も、ボウズの日も。風・潮・釣果をまとめて残そう。</div><div class="actions"><button onclick="go('record')">＋ 釣行を記録する</button></div></div>
@@ -46,7 +46,7 @@ a{color:var(--a)}footer{text-align:center;color:var(--muted);font-size:10px;padd
   <div class="stat"><span class="muted">最大サイズ</span><strong id="homeSize">—</strong><span class="muted">MAX SIZE</span></div>
  </div>
  <div class="card"><h2>最近の釣行</h2><div id="recent"></div><div class="actions"><button class="secondary" onclick="go('history')">履歴をすべて見る</button></div></div>
- <div class="card"><h2>v0.4.1 修正</h2><p class="muted">潮汐データの参照元を気象庁の公式潮位表に変更。釣行記録・天気機能・過去データはそのまま引き継ぎます。</p></div>
+ <div class="card"><h2>v0.4.2 修正</h2><p class="muted">潮汐データの参照元を気象庁の公式潮位表に変更。釣行記録・天気機能・過去データはそのまま引き継ぎます。</p></div>
 </section>
 
 <section id="record" class="page">
@@ -91,7 +91,7 @@ a{color:var(--a)}footer{text-align:center;color:var(--muted);font-size:10px;padd
 </section>
 </main>
 <nav class="nav"><button class="active" data-page="home"><span>⌂</span>ホーム</button><button data-page="record"><span>＋</span>記録</button><button data-page="history"><span>▤</span>履歴</button><button data-page="stats"><span>▥</span>統計</button></nav>
-<footer>FISHING LOG v0.4.1 · データはこの端末のブラウザ内に保存</footer>
+<footer>FISHING LOG v0.4.2 · データはこの端末のブラウザ内に保存</footer>
 <script>
 const $=id=>document.getElementById(id);
 let records=JSON.parse(localStorage.getItem('fishingLog02')||'[]'),startData=null,endData=null,tideData=null;
@@ -158,7 +158,14 @@ function showTide(t){
 }
 function docHourly(html,date){
  const doc=new DOMParser().parseFromString(html,'text/html');
- for(const tr of doc.querySelectorAll('tr')){const c=[...tr.querySelectorAll('th,td')].map(x=>x.textContent.trim());if(c[0]===date.replaceAll('-','/')&&!c.some(x=>/^\d{1,2}:\d{2}$/.test(x))){const hourly=c.slice(1).map(x=>Number(x)).filter(x=>Number.isFinite(x)).slice(0,24);if(hourly.length===24)return hourly;}}
+ const target=date.replaceAll('-','/');
+ for(const tr of doc.querySelectorAll('tr')){
+  const c=[...tr.querySelectorAll('th,td')].map(x=>x.textContent.trim().replace(/\s+/g,' '));
+  // Match the date prefix, just like the high/low parser. JMA may append a weekday or marker.
+  if(!c.length||!c[0].startsWith(target)||c.some(x=>/^\d{1,2}:\d{2}$/.test(x)))continue;
+  const values=c.slice(1).filter(x=>x!==''&&x!=='*').map(x=>Number(x)).filter(x=>Number.isFinite(x));
+  if(values.length>=24)return values.slice(0,24);
+ }
  return [];
 }
 $('tideBtn').onclick=async()=>{let b=$('tideBtn');b.disabled=true;b.textContent='取得中…';$('tideStatus').textContent='潮汐情報を取得しています…';try{let t=await getTide();tideData=t;showTide(t);$('tideStatus').textContent='気象庁の公式データを取得しました。東京（晴海）を基準にしています。'}catch(e){$('tideStatus').innerHTML='取得できませんでした：'+esc(e.message)+'<br><a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=TK&ys='+$('tideDate').value.slice(0,4)+'&ms='+$('tideDate').value.slice(5,7)+'&ds='+$('tideDate').value.slice(8,10)+'&ye='+$('tideDate').value.slice(0,4)+'&me='+$('tideDate').value.slice(5,7)+'&de='+$('tideDate').value.slice(8,10)+'&LV=DL&S_HILO=on&S_HOUR=on" target="_blank">気象庁の公式潮位表を開く</a>'}finally{b.disabled=false;b.textContent='🌊 潮汐を自動取得'}};
